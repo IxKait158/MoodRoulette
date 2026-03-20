@@ -1,0 +1,68 @@
+﻿@model MoodRoulette.Models.Home.IndexViewModel
+@using static MoodRoulette.Helpers.ViewHelpers
+@{
+    ViewData["Title"] = "Mood Roulette";
+}
+
+<div class="hero-section text-center py-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">🎲 Mood Roulette</h1>
+        <p class="lead text-muted mb-5">
+            @Model.WelcomeMessage
+        </p>
+
+        @if (User.Identity?.IsAuthenticated == true && Model.UserStats != null)
+        {
+            <div class="user-stats mb-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">@Model.UserStats.TotalActivitiesTried</div>
+                            <div class="stat-label">Activities Tried</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">@Model.UserStats.ActivitiesLiked</div>
+                            <div class="stat-label">Liked</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-12 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">@(Model.UserStats.LastActivityDate == string.Empty ? "Not tried yet" : Model.UserStats.LastActivityDate)</div>
+                            <div class="stat-label">Last Activity</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <h2 class="h4 mb-4">Choose your current mood:</h2>
+
+        <div class="mood-grid">
+            @foreach (var mood in Model.Moods)
+            {
+                <a href="@Url.Action("Random", "Activity", new { moodId = mood.Id })"
+                   class="mood-card @GetMoodClass(mood.Name)">
+                    <div class="mood-icon">@GetMoodEmoji(mood.Name)</div>
+                    <div class="mood-name">@mood.Name</div>
+                    <div class="mood-description">@mood.Description</div>
+                </a>
+            }
+        </div>
+
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="cta-section mt-5">
+                <p class="text-muted mb-3">Want to track your progress and save favorites?</p>
+                <a href="@Url.Action("Register", "Auth")" class="btn btn-primary btn-lg me-2">
+                    Sign Up Free
+                </a>
+                <a href="@Url.Action("Login", "Auth")" class="btn btn-outline-primary btn-lg">
+                    Login
+                </a>
+            </div>
+        }
+    </div>
+</div>
+

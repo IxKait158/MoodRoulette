@@ -1,0 +1,121 @@
+﻿@model MoodRoulette.Models.Activity.RandomActivityViewModel
+@using static MoodRoulette.Helpers.ViewHelpers
+@{
+    ViewData["Title"] = "Random Activity";
+}
+
+@if (!Model.HasActivity)
+{
+    <div class="mood-selector-container">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="mood-selector-card">
+                        <div class="text-center mb-4">
+                            <div class="selector-icon mb-3">🎯</div>
+                            <h1 class="selector-title">How are you feeling?</h1>
+                            <p class="text-muted">Choose your current mood to get a personalized activity</p>
+                        </div>
+
+                        @if (Model.NoActivitiesMessage != null)
+                        {
+                            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                <strong>Oops!</strong> @Model.NoActivitiesMessage
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <div class="mood-selection-grid">
+                            @foreach (var mood in Model.AvailableMoods)
+                            {
+                                <a href="@Url.Action("Random", "Activity", new { moodId = mood.Id })"
+                                   class="mood-selection-card @GetMoodClass(mood.Name)">
+                                    <div class="mood-selection-icon">@GetMoodEmoji(mood.Name)</div>
+                                    <div class="mood-selection-name">@mood.Name</div>
+                                    <div class="mood-selection-desc">@mood.Description</div>
+                                </a>
+                            }
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a asp-action="Index" asp-controller="Home" class="btn btn-outline-secondary">
+                                ← Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="activity-display-container">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="activity-breadcrumb mb-4">
+                        <span class="breadcrumb-mood">@Model.SelectedMoodName</span>
+                        <span class="breadcrumb-separator">→</span>
+                        <span class="breadcrumb-category">@Model.Activity!.Category</span>
+                    </div>
+
+                    <div class="activity-card">
+                        <div class="activity-header">
+                            <div class="activity-category-badge @GetCategoryClass(Model.Activity.Category.ToString())">
+                                @Model.Activity.Category
+                            </div>
+                            <div class="activity-duration">
+                                <span class="duration-icon">⏱️</span>
+                                <span class="duration-text">@Model.DurationText</span>
+                            </div>
+                        </div>
+
+                        <div class="activity-content">
+                            <h1 class="activity-title">@Model.Activity.Title</h1>
+                            <p class="activity-description">@Model.Activity.Description</p>
+                        </div>
+
+                        <div class="activity-actions">
+                            <form asp-action="Feedback" asp-controller="Activity" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="activityId" value="@Model.Activity.Id" />
+                                <input type="hidden" name="reaction" value="Like" />
+                                <input type="hidden" name="moodId" value="@Model.SelectedMoodId" />
+                                <button type="submit" class="btn btn-feedback btn-like">
+                                    <span class="feedback-icon">👍</span>
+                                    <span class="feedback-text">I'll try this!</span>
+                                </button>
+                            </form>
+
+                            <form asp-action="Feedback" asp-controller="Activity" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="activityId" value="@Model.Activity.Id" />
+                                <input type="hidden" name="reaction" value="Dislike" />
+                                <input type="hidden" name="moodId" value="@Model.SelectedMoodId" />
+                                <button type="submit" class="btn btn-feedback btn-dislike">
+                                    <span class="feedback-icon">👎</span>
+                                    <span class="feedback-text">Not for me</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="activity-footer">
+                            <a href="@Url.Action("Random", "Activity", new { moodId = Model.SelectedMoodId })"
+                               class="btn btn-primary btn-lg w-100">
+                                <span class="me-2">🎲</span>
+                                Get Another Activity
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a asp-action="Random" asp-controller="Activity" class="btn btn-link text-muted">
+                                Change mood
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

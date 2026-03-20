@@ -1,0 +1,246 @@
+﻿@model MoodRoulette.Models.Admin.ManageActivitiesViewModel
+@using static MoodRoulette.Helpers.ViewHelpers
+@{
+    ViewData["Title"] = "Manage Activities";
+}
+
+<div class="admin-container">
+    <div class="container-fluid py-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="admin-header">
+                    <div>
+                        <h1 class="admin-title">⚙️ Admin Panel</h1>
+                        <p class="text-muted">Manage activities, moods, and content</p>
+                    </div>
+                    <a asp-action="Create" asp-controller="Admin" class="btn btn-primary">
+                        <span class="me-2">➕</span>
+                        Create New Activity
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Stats Overview -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">📋</div>
+                    <div class="admin-stat-content">
+                        <div class="admin-stat-number">@Model.TotalActivities</div>
+                        <div class="admin-stat-label">Total Activities</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🏋️</div>
+                    <div class="admin-stat-content">
+                        <div class="admin-stat-number">@Model.PhysicalActivities</div>
+                        <div class="admin-stat-label">Physical</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🎨</div>
+                    <div class="admin-stat-content">
+                        <div class="admin-stat-number">@Model.CreativeActivities</div>
+                        <div class="admin-stat-label">Creative</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="admin-stat-card">
+                    <div class="admin-stat-icon">🧘</div>
+                    <div class="admin-stat-content">
+                        <div class="admin-stat-number">@Model.MindfulActivities</div>
+                        <div class="admin-stat-label">Mindful</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="admin-filters">
+                    <form asp-action="ManageActivities" method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <input type="text"
+                                   name="search"
+                                   value="@Model.SearchQuery"
+                                   class="form-control"
+                                   placeholder="Search activities..." />
+                        </div>
+                        <div class="col-md-3">
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                <option value="Physical" selected="@(Model.SelectedCategory == "Physical")">Physical</option>
+                                <option value="Creative" selected="@(Model.SelectedCategory == "Creative")">Creative</option>
+                                <option value="Mindful" selected="@(Model.SelectedCategory == "Mindful")">Mindful</option>
+                                <option value="Social" selected="@(Model.SelectedCategory == "Social")">Social</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="moodId" class="form-select">
+                                <option value="">All Moods</option>
+                                @foreach (var mood in Model.AvailableMoods)
+                                {
+                                    <option value="@mood.Id" selected="@(Model.SelectedMoodId == mood.Id)">
+                                        @GetMoodEmoji(mood.Name) @mood.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-grow-1">
+                                    🔍 Filter
+                                </button>
+                                <a asp-action="ManageActivities" class="btn btn-outline-secondary">
+                                    Clear
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activities Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="admin-table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Duration</th>
+                                    <th>Moods</th>
+                                    <th>Likes</th>
+                                    <th>Dislikes</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.Activities.Any())
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            <div class="empty-icon-small mb-2">🔍</div>
+                                            No activities found
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var activity in Model.Activities)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="activity-title-cell">
+                                                    <strong>@activity.Title</strong>
+                                                    <small class="d-block text-muted">@activity.Description</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="activity-category-badge @GetCategoryClass(activity.Category)">
+                                                    @activity.Category
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="duration-badge">⏱️ @activity.DurationMinutes min</span>
+                                            </td>
+                                            <td>
+                                                <div class="mood-tags">
+                                                    @foreach (var moodName in activity.MoodNames.Take(3))
+                                                    {
+                                                        <span class="mood-tag">
+                                                            @GetMoodEmoji(moodName) @moodName
+                                                        </span>
+                                                    }
+                                                    @if (activity.MoodNames.Count > 3)
+                                                    {
+                                                        <span class="mood-tag">+@(activity.MoodNames.Count - 3)</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stat-badge stat-success">👍 @activity.LikesCount</span>
+                                            </td>
+                                            <td>
+                                                <span class="stat-badge stat-danger">👎 @activity.DislikesCount</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="btn-group btn-group-sm">
+                                                    <a asp-action="Edit"
+                                                       asp-controller="Admin"
+                                                       asp-route-id="@activity.Id"
+                                                       class="btn btn-outline-primary">
+                                                        ✏️ Edit
+                                                    </a>
+                                                    <button type="button"
+                                                            class="btn btn-outline-danger"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteModal@(activity.Id)">
+                                                        🗑️ Delete
+                                                    </button>
+                                                </div>
+
+                                                <!-- Delete Modal -->
+                                                <div class="modal fade" id="deleteModal@(activity.Id)" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Confirm Delete</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                Are you sure you want to delete <strong>@activity.Title</strong>?
+                                                                This action cannot be undone.
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                                <form asp-action="Delete" asp-controller="Admin" method="post" class="d-inline">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="id" value="@activity.Id" />
+                                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination (если нужно) -->
+                    @if (Model.TotalActivities > 20)
+                    {
+                        <div class="admin-pagination">
+                            <p class="text-muted mb-0">
+                                Showing @Model.Activities.Count of @Model.TotalActivities activities
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

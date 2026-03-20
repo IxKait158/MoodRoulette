@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="error-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 text-center">
+                <div class="error-icon mb-4">🚫</div>
+                <h1 class="error-title">Access Denied</h1>
+                <p class="error-message mb-4">
+                    You don't have permission to access this page.
+                </p>
+                <div class="error-actions">
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-primary btn-lg me-2">
+                        Go Home
+                    </a>
+                    @if (!User.Identity?.IsAuthenticated == true)
+                    {
+                    <a asp-action="Login" asp-controller="Auth" class="btn btn-outline-primary btn-lg">
+                        Login
+                    </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

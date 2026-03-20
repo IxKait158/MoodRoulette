@@ -1,0 +1,171 @@
+﻿@model MoodRoulette.Models.Activity.ActivityHistoryViewModel
+@using static MoodRoulette.Helpers.ViewHelpers
+@{
+ViewData["Title"] = "My Activity History";
+}
+
+<div class="history-container">
+    <div class="container py-5">
+        <div class="row">
+            <!-- Header -->
+            <div class="col-12 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="history-title">📊 My Activity History</h1>
+                        <p class="text-muted">Track your mood journey and activity preferences</p>
+                    </div>
+                    <a asp-action="Random" asp-controller="Activity" class="btn btn-primary">
+                        <span class="me-2">🎲</span>
+                        Try New Activity
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="col-12 mb-5">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card-history">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-content">
+                                <div class="stat-number-large">@Model.TotalActivitiesTried</div>
+                                <div class="stat-label-large">Activities Tried</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card-history">
+                            <div class="stat-icon">👍</div>
+                            <div class="stat-content">
+                                <div class="stat-number-large">@Model.LikedActivities.Count</div>
+                                <div class="stat-label-large">Liked</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="stat-card-history">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-content">
+                                <div class="stat-number-large">@(Model.FavoriteCategory ?? "N/A")</div>
+                                <div class="stat-label-large">Favorite Category</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.TotalActivitiesTried == 0)
+            {
+            <!-- Empty State -->
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-icon">🎭</div>
+                    <h3 class="empty-title">No Activities Yet</h3>
+                    <p class="empty-text">Start your mood journey by trying some activities!</p>
+                    <a asp-action="Random" asp-controller="Activity" class="btn btn-primary btn-lg mt-3">
+                        <span class="me-2">🎲</span>
+                        Get Started
+                    </a>
+                </div>
+            </div>
+            }
+            else
+            {
+            <!-- Liked Activities -->
+            @if (Model.LikedActivities.Any())
+            {
+            <div class="col-12 mb-5">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">👍</span>
+                        Activities You Loved
+                    </h2>
+                    <p class="text-muted">@Model.LikedActivities.Count activity(ies)</p>
+                </div>
+
+                <div class="activity-list">
+                    @foreach (var activity in Model.LikedActivities)
+                    {
+                    <div class="history-card">
+                        <div class="history-card-header">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="activity-category-badge @GetCategoryClass(activity.Category)">
+                                    @activity.Category
+                                </div>
+                                <span class="activity-date">@activity.FeedbackDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="reaction-badge reaction-like">
+                                👍 Liked
+                            </div>
+                        </div>
+                        <h3 class="history-card-title">@activity.Title</h3>
+                        <div class="history-card-footer">
+                            <form asp-action="RemoveFeedback" asp-controller="Activity" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="activityId" value="@activity.ActivityId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+            <!-- Disliked Activities -->
+            @if (Model.DislikedActivities.Any())
+            {
+            <div class="col-12 mb-5">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span class="section-icon">👎</span>
+                        Activities to Avoid
+                    </h2>
+                    <p class="text-muted">@Model.DislikedActivities.Count activity(ies) - We won't suggest these again</p>
+                </div>
+
+                <div class="mb-3">
+                    <form asp-action="ClearAllDislikes" asp-controller="Activity" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Are you sure you want to clear all dislikes? These activities will appear in suggestions again.')">
+                            Clear All Dislikes
+                        </button>
+                    </form>
+                </div>
+
+                <div class="activity-list">
+                    @foreach (var activity in Model.DislikedActivities)
+                    {
+                    <div class="history-card history-card-disliked">
+                        <div class="history-card-header">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="activity-category-badge @GetCategoryClass(activity.Category)">
+                                    @activity.Category
+                                </div>
+                                <span class="activity-date">@activity.FeedbackDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="reaction-badge reaction-dislike">
+                                👎 Disliked
+                            </div>
+                        </div>
+                        <h3 class="history-card-title">@activity.Title</h3>
+                        <div class="history-card-footer">
+                            <form asp-action="RemoveFeedback" asp-controller="Activity" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="activityId" value="@activity.ActivityId" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+            }
+        </div>
+    </div>
+</div>

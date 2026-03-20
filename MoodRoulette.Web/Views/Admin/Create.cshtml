@@ -1,0 +1,112 @@
+﻿@model MoodRoulette.Models.Admin.CreateActivityViewModel
+@using static MoodRoulette.Helpers.ViewHelpers
+@{
+    ViewData["Title"] = "Create Activity";
+}
+
+<div class="admin-container">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="admin-form-header mb-4">
+                    <h1 class="admin-form-title">➕ Create New Activity</h1>
+                    <p class="text-muted">Add a new activity to the database</p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="admin-form-card">
+                    <form asp-action="Create" asp-controller="Admin" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label asp-for="Title" class="form-label required">Activity Title</label>
+                            <input asp-for="Title"
+                                   class="form-control form-control-lg"
+                                   placeholder="e.g., 5-Minute Stretching Routine"
+                                   autofocus />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label required">Description</label>
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Describe what this activity involves..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                            <div class="form-text">Provide a clear, engaging description of the activity</div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Category -->
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="Category" class="form-label required">Category</label>
+                                <select asp-for="Category" class="form-select form-select-lg">
+                                    <option value="">-- Select Category --</option>
+                                    <option value="Physical">🏋️ Physical</option>
+                                    <option value="Creative">🎨 Creative</option>
+                                    <option value="Mindful">🧘 Mindful</option>
+                                    <option value="Social">👥 Social</option>
+                                </select>
+                                <span asp-validation-for="Category" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Duration -->
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="DurationMinutes" class="form-label required">Duration (minutes)</label>
+                                <input asp-for="DurationMinutes"
+                                       type="number"
+                                       min="1"
+                                       max="120"
+                                       class="form-control form-control-lg"
+                                       placeholder="e.g., 10" />
+                                <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Moods -->
+                        <div class="mb-4">
+                            <label class="form-label required">Associated Moods</label>
+                            <p class="text-muted small mb-3">Select all moods where this activity would be helpful</p>
+                            <div class="mood-selector-grid">
+                                @foreach (var mood in Model.AvailableMoods)
+                                {
+                                    <div class="form-check mood-checkbox">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="SelectedMoodIds"
+                                               value="@mood.Id"
+                                               id="mood@(mood.Id)" />
+                                        <label class="form-check-label" for="mood@(mood.Id)">
+                                            <span class="mood-emoji">@GetMoodEmoji(mood.Name)</span>
+                                            <span class="mood-name-label">@mood.Name</span>
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                            <span asp-validation-for="SelectedMoodIds" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="admin-form-actions">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <span class="me-2">💾</span>
+                                Create Activity
+                            </button>
+                            <a asp-action="ManageActivities" asp-controller="Admin" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
